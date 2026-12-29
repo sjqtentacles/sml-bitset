@@ -191,9 +191,14 @@ fun run () =
                    (B.foldBits (fn (i, acc) =>
                         acc andalso B.select rs (B.rank rs i) = SOME i) true rs)
 
-    (* ---- the largest 32-bit capacity (2^26 chunks, all zero) ---- *)
-    val () = check "empty (2^31 - 1) allocates"
-                   (let val b = B.empty 2147483647
+    (* ---- the largest 32-bit capacity ---- *)
+    (* The overflow needs a capacity within 31 of maxInt, so there is no small
+       repro: this allocates 2^26 chunks (256 MB). With a wider int, as on
+       Poly/ML, nothing can overflow and the set would take 512 MB: skip. *)
+    val int32 = Int.maxInt = SOME 2147483647
+    val () = check "empty (2^31 - 1) does not overflow"
+                   (not int32 orelse
+                    let val b = B.empty 2147483647
                     in B.capacity b = 2147483647
                        andalso not (B.member b 2147483646) end)
 
