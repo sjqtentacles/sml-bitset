@@ -191,6 +191,12 @@ fun run () =
                    (B.foldBits (fn (i, acc) =>
                         acc andalso B.select rs (B.rank rs i) = SOME i) true rs)
 
+    (* ---- the largest 32-bit capacity (2^26 chunks, all zero) ---- *)
+    val () = check "empty (2^31 - 1) allocates"
+                   (let val b = B.empty 2147483647
+                    in B.capacity b = 2147483647
+                       andalso not (B.member b 2147483646) end)
+
     (* ---- randomized property test vs bool-array reference ---- *)
     val trials = 400
     val rankOk = ref true
