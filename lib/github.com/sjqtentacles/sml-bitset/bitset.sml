@@ -23,7 +23,9 @@ struct
 
   fun capacity (cap, _) = cap
 
-  fun numChunks cap = (cap + bitsPerWord - 1) div bitsPerWord
+  (* ceil(cap / 32), without the overflow of (cap + 31) near the top of int *)
+  fun numChunks cap =
+      cap div bitsPerWord + (if cap mod bitsPerWord = 0 then 0 else 1)
 
   (* mask of valid bits in the last chunk; all-ones when capacity is a
      multiple of 32 (or zero). *)
